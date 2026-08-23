@@ -159,6 +159,14 @@ class RpfReader:
 
         if entry.kind == "resource":
             size = entry.compressed_size
+            # The RPF7 resource size field is only 24 bits wide. A value of
+            # 0xFFFFFF is a sentinel: the actual packed size is stored across
+            # four bytes in the 16-byte resource header.
+            if size == 0xFFFFFF:
+                header = self.read_at(absolute, 16)
+                size = header[7] | (header[14] << 8) | (header[5] << 16) | (header[2] << 24)
+                if size <= 0xFFFFFF:
+                    raise ValueError(f"Tamanho estendido inválido: {entry.path}")
             if size == 0:
                 size = 16 + flag_size(entry.system_flags) + flag_size(entry.graphics_flags)
             data = self.read_at(absolute, size)

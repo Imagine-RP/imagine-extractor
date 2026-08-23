@@ -33,7 +33,6 @@ DATA_TYPES = {
     "carcols.meta": "CARCOLS_FILE",
     "handling.meta": "HANDLING_FILE",
     "vehiclelayouts.meta": "VEHICLE_LAYOUTS_FILE",
-    "dlctext.meta": "TEXTFILE_METAFILE",
     "contentunlocks.meta": "CONTENT_UNLOCKING_META_FILE",
     "shop_vehicle.meta": "VEHICLE_SHOP_DLC_FILE",
     "explosion.meta": "EXPLOSION_INFO_FILE",
