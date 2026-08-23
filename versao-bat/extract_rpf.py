@@ -16,6 +16,7 @@ OPEN = 0x4E45504F
 NONE = 0
 DIRECTORY_MARKER = 0x7FFFFF00
 WANTED = {".yft", ".ytd", ".meta"}
+RESOURCE_VERSIONS = {".yft": 162, ".ytd": 13}
 
 
 @dataclass
@@ -169,7 +170,21 @@ class RpfReader:
                     raise ValueError(f"Tamanho estendido inválido: {entry.path}")
             if size == 0:
                 size = 16 + flag_size(entry.system_flags) + flag_size(entry.graphics_flags)
-            data = self.read_at(absolute, size)
+            if size < 16:
+                raise ValueError(f"Resource RPF inválido: {entry.path}")
+
+            # Inside an RPF, resources begin with a private 16-byte storage
+            # header. Loose FiveM/OpenIV files instead need an RSC7 header.
+            # Keep the compressed payload and replace that storage header with
+            # the public resource header expected by the game loader.
+            extension = Path(entry.name).suffix.lower()
+            version = RESOURCE_VERSIONS.get(extension)
+            if version is None:
+                raise ValueError(f"Versão RSC7 desconhecida: {entry.path}")
+            header = struct.pack(
+                "<4I", 0x37435352, version, entry.system_flags, entry.graphics_flags
+            )
+            data = header + self.read_at(absolute + 16, size - 16)
         else:
             size = entry.compressed_size or entry.uncompressed_size
             data = self.read_at(absolute, size)
